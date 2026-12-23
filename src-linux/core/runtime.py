@@ -396,22 +396,8 @@ def worker(key):
 # ── Evdev listeners callbacks ─────────────────────────────────────────────────
 
 def on_press(code: int):
-    global last_detected_key
-    pressed.add(code)
-    last_detected_key = f"{format_key_code(code)} (mã {code})"
-
-    if not run_enabled:
-        return
-
-    for tgt in list(active_bindings):
-        if tgt in pressed and not running_states.get(tgt, False):
-            running_states[tgt] = True
-            log_debug(f"Trigger worker for target: {tgt} ({format_key_code(tgt)})")
-            threading.Thread(target=worker, args=(tgt,), daemon=True).start()
+    return
 
 
 def on_release(code: int):
-    pressed.discard(code)
-    for tgt in list(active_bindings):
-        if tgt not in pressed:
-            running_states[tgt] = False
+    return
