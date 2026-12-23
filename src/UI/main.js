@@ -81,10 +81,10 @@ ipcMain.handle('get-app-version', async () => {
         const versionPath = path.join(__dirname, 'version.json');
         if (fs.existsSync(versionPath)) {
             const data = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
-            return data.version || '1.2.2';
+            return data.version || '1.2.3';
         }
     } catch {}
-    return '1.2.2';
+    return '1.2.3';
 });
 ipcMain.handle('check-for-update', async () => ({ hasUpdate: false }));
 ipcMain.handle('start-update-download', async () => DISABLED_RESPONSE);
