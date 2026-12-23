@@ -23,5 +23,6 @@ contextBridge.exposeInMainWorld('unlockerNative', {
         const handler = (_event, data) => cb(data);
         ipcRenderer.on('update-status', handler);
         return () => ipcRenderer.removeListener('update-status', handler);
-    }
+    },
+    quitApp: () => ipcRenderer.invoke('quit-app')
 });

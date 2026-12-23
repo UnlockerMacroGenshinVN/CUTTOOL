@@ -592,41 +592,12 @@ def worker(key):
 # ── Keyboard / Mouse listeners ────────────────────────────────────────────────
 
 def on_press(key):
-    pressed.add(key)
-    if not run_enabled:
-        return
-    # Focus guard: chỉ kích hoạt khi Genshin đang là cửa sổ foreground
-    if not is_game_foreground():
-        return
-    for tgt in list(active_bindings):
-        if tgt in pressed and not running_states.get(tgt, False):
-            running_states[tgt] = True
-            log_debug(f"Trigger worker for target key: {tgt}")
-            threading.Thread(target=worker, args=(tgt,), daemon=True).start()
+    return
 
 
 def on_release(key):
-    pressed.discard(key)
-    for tgt in list(active_bindings):
-        if tgt not in pressed:
-            running_states[tgt] = False
+    return
 
 
 def on_click(x, y, button, is_pressed):
-    if is_pressed:
-        pressed.add(button)
-        if not run_enabled:
-            return
-        # Focus guard: chỉ kích hoạt khi Genshin đang là cửa sổ foreground
-        if not is_game_foreground():
-            return
-        for tgt in list(active_bindings):
-            if tgt in pressed and not running_states.get(tgt, False):
-                running_states[tgt] = True
-                log_debug(f"Trigger worker for target button: {tgt}")
-                threading.Thread(target=worker, args=(tgt,), daemon=True).start()
-    else:
-        pressed.discard(button)
-        for tgt in list(active_bindings):
-            if tgt not in pressed:
-                running_states[tgt] = False
+    return

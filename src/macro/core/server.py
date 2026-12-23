@@ -130,105 +130,22 @@ def select_file_via_dialog():
 class ConfigHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
-        log_debug(f"POST {self.path}")
-        _ALLOWED = {
-            "/save", "/run", "/shutdown", "/heartbeat",
-            "/unlocker-config", "/launch-game", "/browse-game-path",
-        }
-        if self.path not in _ALLOWED:
-            self.send_response(404); self.end_headers(); return
-
-        try:
-            length = int(self.headers.get("Content-Length", 0))
-            body   = json.loads(self.rfile.read(length)) if length > 0 else {}
-            log_debug(f"POST body keys: {list(body.keys())}")
-
-            # ── /heartbeat ──────────────────────────────────────────────────
-            if self.path == "/heartbeat":
-                update_heartbeat()
-                self._json_ok()
-                return
-
-            # ── /shutdown ───────────────────────────────────────────────────
-            if self.path == "/shutdown":
-                log_debug("Nhận /shutdown. Tắt backend…")
-                self._json_ok()
-                threading.Thread(
-                    target=lambda: (time.sleep(0.2), os._exit(0)),
-                    daemon=True,
-                ).start()
-                return
-
-            # ── /save ───────────────────────────────────────────────────────
-            if self.path == "/save":
-                save_config(body)
-                rt.apply_all_bindings(
-                    body.get("comboSignKeys", {}),
-                    body.get("customCombos", []),
-                )
-                _fps = body.get("FPS")
-                if _fps is not None:
-                    try:
-                        rt.FPSinput = int(_fps)
-                        log_debug(f"FPS set to: {rt.FPSinput}")
-                    except Exception:
-                        pass
-
-            # ── /run ────────────────────────────────────────────────────────
-            elif self.path == "/run":
-                rt.run_enabled = bool(body.get("enabled", False))
-                log_debug(f"run_enabled → {rt.run_enabled}")
-                if not rt.run_enabled:
-                    for key in list(rt.running_states):
-                        rt.running_states[key] = False
-
-            # ── /unlocker-config ────────────────────────────────────────────
-            elif self.path == "/unlocker-config":
-                save_unlocker_config(body)
-
-            # ── /browse-game-path ────────────────────────────────────────────
-            elif self.path == "/browse-game-path":
-                selected = select_file_via_dialog()
-                resp = json.dumps(
-                    {"ok": True, "path": selected} if selected else {"ok": False},
-                    ensure_ascii=False,
-                ).encode("utf-8")
-                self._send(200, resp)
-                return
-
-            # ── /launch-game ─────────────────────────────────────────────────
-            elif self.path == "/launch-game":
-                ok, msg = launch_game(body.get("gamePath"))
-                resp = json.dumps(
-                    {"ok": ok, ("message" if ok else "error"): msg},
-                    ensure_ascii=False,
-                ).encode("utf-8")
-                self._send(200 if ok else 400, resp)
-                return
-
-            self._json_ok()
-
-        except Exception as e:
-            log_debug(f"Error handling POST {self.path}: {e}")
-            self.send_response(500); self.end_headers()
+        self._send(
+            403,
+            json.dumps(
+                {"ok": False, "error": "Ứng dụng ngưng hỗ trợ macro"},
+                ensure_ascii=False,
+            ).encode("utf-8"),
+        )
 
     def do_GET(self):
-        if self.path == "/config":
-            try:
-                payload = json.dumps(load_config(), ensure_ascii=False).encode("utf-8")
-                self._send(200, payload)
-            except Exception:
-                self.send_response(500); self.end_headers()
-
-        elif self.path == "/unlocker-config":
-            try:
-                payload = json.dumps(load_unlocker_config(), ensure_ascii=False).encode("utf-8")
-                self._send(200, payload)
-            except Exception as e:
-                log_debug(f"Error GET /unlocker-config: {e}")
-                self.send_response(500); self.end_headers()
-        else:
-            self.send_response(404); self.end_headers()
+        self._send(
+            403,
+            json.dumps(
+                {"ok": False, "error": "Ứng dụng ngưng hỗ trợ macro"},
+                ensure_ascii=False,
+            ).encode("utf-8"),
+        )
 
     def do_OPTIONS(self):
         self.send_response(200)
@@ -255,7 +172,5 @@ class ConfigHandler(BaseHTTPRequestHandler):
 # ── Start ─────────────────────────────────────────────────────────────────────
 
 def start_http_server():
-    # start_heartbeat_watchdog()
-    server = HTTPServer(("localhost", 5000), ConfigHandler)
-    log_debug("HTTP server đang lắng nghe tại localhost:5000")
-    server.serve_forever()
+    log_debug("Backend đã bị vô hiệu hoá: Ứng dụng ngưng hỗ trợ macro.")
+    return
